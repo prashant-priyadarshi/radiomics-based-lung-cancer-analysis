@@ -16,6 +16,12 @@ The research also explores different CNN topology modification strategies and ev
 - Investigate CNN topology modification techniques.
 - Analyse relationships between CNN features and geometric radiomics features using statistical methods.
 
+## Research Workflow
+
+The overall research methodology consists of CT image preprocessing, CNN feature extraction, geometric radiomics feature extraction, feature integration, statistical analysis, regression modelling, and validation.
+
+![Research Workflow](figures/FlowChart.png)
+
 ## Dataset
 
 **Dataset:** NSCLC-Radiomics
