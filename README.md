@@ -20,7 +20,7 @@ The research also explores different CNN topology modification strategies and ev
 
 The overall research methodology consists of CT image preprocessing, CNN feature extraction, geometric radiomics feature extraction, feature integration, statistical analysis, regression modelling, and validation.
 
-![Research Workflow](figures/FlowChart.png)
+![Research Workflow](https://raw.githubusercontent.com/prashant-priyadarshi/radiomics-based-lung-cancer-analysis/main/figures/FlowChart.png)
 
 ## Dataset
 
