@@ -58,6 +58,12 @@ The study considers three geometric tumour characteristics:
 
 These features are used to investigate relationships between tumour geometry and CNN-derived feature representations.
 
+## Proposed CNN-Based Feature Extraction Framework
+
+The proposed framework extracts statistical features (Mean, Standard Deviation, and Maximum) from five pre-trained CNN architectures after image preprocessing and global average pooling.
+
+![Proposed CNN-Based Feature Extraction Framework](https://raw.githubusercontent.com/prashant-priyadarshi/radiomics-based-lung-cancer-analysis/main/figures/Common_Arch.png)
+
 ## CNN Topology Modification Techniques
 
 The framework investigates four topology modification approaches:
