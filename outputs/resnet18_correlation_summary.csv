@@ -1,0 +1,10 @@
+Model CNN,Features,Mask Features,Correlation,P value,Sum_Corelation,Sum_P
+resnet18,Mean,mask_volume,-0.149239,0.140394,-0.531997,0.27169699999999997
+resnet18,Mean,mask_fill_ratio,-0.166333,0.099876,,
+resnet18,Mean,mask_bbox_volume,-0.216425,0.031427,,
+resnet18,Std,mask_volume,-0.355498,0.000305,-0.994372,0.004005
+resnet18,Std,mask_fill_ratio,-0.34585,0.000454,,
+resnet18,Std,mask_bbox_volume,-0.293024,0.003246,,
+resnet18,Max,mask_volume,-0.307582,0.001955,-0.98637,0.0039440000000000005
+resnet18,Max,mask_fill_ratio,-0.309573,0.00182,,
+resnet18,Max,mask_bbox_volume,-0.369215,0.000169,,

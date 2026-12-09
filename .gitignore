@@ -1,0 +1,70 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Raw datasets and patient-level data
+data/*
+!data/README.md
+datasets/
+dataset/
+raw_data/
+raw_images/
+*.dcm
+*.nii
+*.nii.gz
+
+# Patient-level CSV and Excel files
+*.csv
+*.xlsx
+*.xls
+*.xlsm
+
+# Allow only verified aggregate CSV files
+!outputs/model_error_summary.csv
+!outputs/resnet18_correlation_summary.csv
+
+# Patient-level and intermediate research outputs
+outputs/*
+
+# Re-allow the two verified aggregate files
+!outputs/model_error_summary.csv
+!outputs/resnet18_correlation_summary.csv
+
+# Model checkpoints and generated binaries
+*.pt
+*.pth
+*.h5
+*.keras
+*.onnx
+
+# Temporary files and logs
+*.log
+*.tmp
+temp/
+tmp/

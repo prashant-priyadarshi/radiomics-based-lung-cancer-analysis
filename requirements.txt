@@ -1,0 +1,15 @@
+
+SimpleITK
+opencv-python
+matplotlib
+nibabel
+numpy
+pandas
+pydicom
+pyradiomics
+scipy
+seaborn
+scikit-learn
+statsmodels
+torch
+torchvision

@@ -1,0 +1,120 @@
+
+import os
+from pathlib import Path
+
+import pydicom
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+import torchvision.models as models
+import cv2
+
+# ================= CONFIG =================
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+BASE_DIR = PROJECT_ROOT / "data" / "NSCLC-Radiomics"
+OUT_DIR = PROJECT_ROOT / "outputs"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+OUT_CSV = OUT_DIR / "ct_cnn_features.csv"
+
+IMAGE_SIZE = 224
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+
+# ================= MODEL =================
+model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
+feature_extractor = nn.Sequential(*list(model.children())[:-1])
+feature_extractor.eval().to(DEVICE)
+
+# ================= FUNCTIONS =================
+def load_ct_slice(dicom_path):
+    dcm = pydicom.dcmread(str(dicom_path))
+
+    # Ensure CT image
+    if not hasattr(dcm, "Modality") or dcm.Modality != "CT":
+        return None
+
+    img = dcm.pixel_array.astype(np.float32)
+
+    # Normalize
+    img = (img - img.min()) / (img.max() - img.min() + 1e-6)
+
+    img = cv2.resize(img, (IMAGE_SIZE, IMAGE_SIZE))
+    img = np.stack([img, img, img], axis=0)
+
+    img = torch.tensor(img).unsqueeze(0).to(DEVICE)
+    return img
+
+def extract_slice_features(dicom_path):
+    img = load_ct_slice(dicom_path)
+    if img is None:
+        return None
+
+    with torch.no_grad():
+        fmap = feature_extractor(img).squeeze().cpu().numpy()
+
+    return np.mean(fmap), np.std(fmap), np.max(fmap)
+
+def get_sorted_ct_slices(folder):
+    slices = []
+
+    for f in os.listdir(folder):
+        if f.endswith(".dcm"):
+            dicom_path = folder / f
+            dcm = pydicom.dcmread(str(dicom_path), stop_before_pixels=True)
+
+            if hasattr(dcm, "InstanceNumber"):
+                slices.append((dcm.InstanceNumber, dicom_path))
+
+    slices.sort(key=lambda x: x[0])
+    return [s[1] for s in slices]
+
+# ================= MAIN LOOP =================
+rows = []
+
+for patient in sorted(os.listdir(BASE_DIR)):
+    patient_path = BASE_DIR / patient
+
+    if not patient_path.is_dir():
+        continue
+
+    study_path = patient_path / os.listdir(patient_path)[0]
+
+    for series in os.listdir(study_path):
+        series_path = study_path / series
+
+        if not series_path.is_dir():
+            continue
+
+        ct_slices = get_sorted_ct_slices(series_path)
+
+        if len(ct_slices) < 5:
+            continue
+
+        # Take middle 5 slices (robust)
+        mid = len(ct_slices) // 2
+        selected = ct_slices[mid-2:mid+3]
+
+        feats = [extract_slice_features(s) for s in selected]
+        feats = [f for f in feats if f is not None]
+
+        if not feats:
+            continue
+
+        feats = np.array(feats)
+
+        rows.append({
+            "Patient_ID": patient,
+            "CT_Series": series,
+            "CNN_Mean": float(np.mean(feats[:, 0])),
+            "CNN_Std": float(np.mean(feats[:, 1])),
+            "CNN_Max": float(np.mean(feats[:, 2]))
+        })
+
+# ================= SAVE =================
+df = pd.DataFrame(rows)
+df.to_csv(OUT_CSV, index=False)
+
+print("CT CNN features saved →", OUT_CSV)
+print("Total CT series processed:", len(df))
